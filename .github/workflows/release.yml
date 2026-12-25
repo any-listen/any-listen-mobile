@@ -22,7 +22,7 @@ jobs:
       tag: ${{ steps.check_tag.outputs.tag }}
     steps:
     - name: Checkout code
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         submodules: true
         fetch-tags: true
@@ -50,7 +50,7 @@ jobs:
     if: needs.CheckTag.outputs.tag != ''
     steps:
       - name: Check out git repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Create git tag
         uses: ./.github/actions/git-tag
         with:
@@ -77,12 +77,12 @@ jobs:
     if: needs.CreateTag.outputs.tag != ''
     steps:
       - name: Check out git repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: true
 
       - name: Install Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -130,7 +130,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out git repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: true
 
