@@ -106,7 +106,13 @@ jobs:
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="$(command -v sdkmanager)"
           fi
-          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+
+          # 用固定数量的 'y' 代替 yes：yes 在 sdkmanager 提前退出时会因 SIGPIPE(141) 触发 pipefail 失败
+          accept_prompt() {
+            printf 'y\n%.0s' {1..200} | "$@" > /dev/null
+          }
+
+          accept_prompt "$SDKMANAGER" --licenses || true
 
           install_pkg() {
             local rel="$1" pkg="$2"
@@ -114,7 +120,7 @@ jobs:
               echo "Already installed: $pkg"
             else
               echo "Installing: $pkg"
-              yes | "$SDKMANAGER" "$pkg" > /dev/null
+              accept_prompt "$SDKMANAGER" "$pkg"
             fi
           }
 
