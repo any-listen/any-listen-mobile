@@ -208,7 +208,7 @@ jobs:
             echo ""
 
             links=(
-              "Android APK|any-listen-${tag}-arm64-v8a.apk"
+              "Android APK|any-listen-v${tag}-arm64-v8a.apk"
             )
 
             for item in "${links[@]}"; do
