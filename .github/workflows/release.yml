@@ -177,11 +177,11 @@ jobs:
           TAG="${{ needs.CreateTag.outputs.tag }}"
           if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "TAG is not in x.x.x format. Using beta settings."
-            echo "log_file=./any-listen/packages/desktop/publish/changeLog.beta.md" >> $GITHUB_ENV
+            echo "log_file=./any-listen/packages/mobile/publish/changeLog.beta.md" >> $GITHUB_ENV
             echo "prerelease=true" >> $GITHUB_ENV
           else
             echo "TAG is in x.x.x format. Using regular release settings."
-            echo "log_file=./any-listen/packages/desktop/publish/changeLog.md" >> $GITHUB_ENV
+            echo "log_file=./any-listen/packages/mobile/publish/changeLog.md" >> $GITHUB_ENV
             echo "prerelease=false" >> $GITHUB_ENV
           fi
 
@@ -198,7 +198,7 @@ jobs:
           # echo "" >> ${{ env.log_file }}
 
           tag="${{ needs.CreateTag.outputs.tag }}"
-          base_url="https://github.com/any-listen/any-listen-desktop/releases/download/v${tag}"
+          base_url="https://github.com/any-listen/any-listen-mobile/releases/download/v${tag}"
 
           {
             echo ""
