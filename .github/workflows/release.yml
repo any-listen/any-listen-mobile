@@ -31,8 +31,10 @@ jobs:
       id: check_tag
       run: |
         cd any-listen
-        latest_commit=$(git log -1 --format=%H)
-        tag=$(git tag --contains "$latest_commit" | grep '^mobile-' | head -n 1)
+        latest_commit=$(git rev-parse HEAD)
+        # 子模块是浅克隆，只会带上指向默认分支最新提交的 tag，这里显式拉取全部 tag
+        git fetch --tags --depth=1 origin
+        tag=$(git tag --points-at "$latest_commit" | grep '^mobile-' | head -n 1)
 
         if [ -z "$tag" ]; then
           echo "No matching mobile tag found for the latest commit."
@@ -95,6 +97,35 @@ jobs:
         run: |
           cd any-listen
           pnpm -F scripts build:mobile:preload
+
+      - name: Install Android SDK Packages
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+
+          install_pkg() {
+            local rel="$1" pkg="$2"
+            if [ -d "$SDK_ROOT/$rel" ]; then
+              echo "Already installed: $pkg"
+            else
+              echo "Installing: $pkg"
+              yes | "$SDKMANAGER" "$pkg" > /dev/null
+            fi
+          }
+
+          # 版本与 any-listen/packages/mobile/android 下的配置保持一致
+          # 注意：API 37 起平台包名带次版本号（platforms;android-37.0），不存在 platforms;android-37
+          install_pkg "cmake/3.31.6" "cmake;3.31.6"
+          install_pkg "platforms/android-37.0" "platforms;android-37.0"
+          install_pkg "build-tools/37.0.0" "build-tools;37.0.0"
+          install_pkg "ndk/28.2.13676358" "ndk;28.2.13676358"
+
+          "$SDKMANAGER" --list_installed
 
       - name: Build Packages
         shell: bash
