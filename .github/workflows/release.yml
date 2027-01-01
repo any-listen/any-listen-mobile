@@ -88,10 +88,27 @@ jobs:
         with:
           node-version: 24
 
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Get pnpm store directory
+        id: pnpm-store
+        working-directory: any-listen
+        run: |
+          echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('any-listen/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
       - name: Install Dependencies
         run: |
           cd any-listen
-          corepack enable && pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile
 
       - name: Build Preload Script
         run: |
@@ -132,6 +149,16 @@ jobs:
           install_pkg "ndk/28.2.13676358" "ndk;28.2.13676358"
 
           "$SDKMANAGER" --list_installed
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('any-listen/packages/mobile/android/**/*.gradle', 'any-listen/packages/mobile/android/**/*.gradle.kts', 'any-listen/packages/mobile/android/gradle.properties', 'any-listen/packages/mobile/android/gradle/wrapper/gradle-wrapper.properties', 'any-listen/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Build Packages
         shell: bash
